@@ -31,7 +31,6 @@ if "pemesanan" not in st.session_state:
 
 st.title("🎵 Aplikasi Pemesanan & Riwayat Tiket Konser")
 
-
 st.subheader("Formulir Pemesanan Tiket Konser")
 st.caption(
     "Silakan lengkapi data diri dan pilih kategori tiket sebelum melakukan pemesanan."
@@ -67,16 +66,16 @@ with st.form("form_tiket_konser", clear_on_submit=False):
 
     st.subheader("2. Detail Tiket & Jadwal")
     kolom_hari, kolom_kat = st.columns(2)
-with kolom_hari:
-    hari_konser = st.selectbox(
-        "Pilih Hari Konser",
-        options=["Day 1 - Jumat", "Day 2 - Sabtu", "Day 3 - Minggu"],
-    )
-with kolom_kat:
-    kategori = st.selectbox(
-        "Kategori Tiket",
-        options=list(st.session_state.tiket_info.keys()),
-    )
+    with kolom_hari:
+        hari_konser = st.selectbox(
+            "Pilih Hari Konser",
+            options=["Day 1 - Jumat", "Day 2 - Sabtu", "Day 3 - Minggu"],
+        )
+    with kolom_kat:
+        kategori = st.selectbox(
+            "Kategori Tiket",
+            options=list(st.session_state.tiket_info.keys()),
+        )
 
     jumlah_tiket = st.number_input(
         f"Jumlah Tiket (Maks. {MAX_TIKET_PER_TRANSAKSI} per transaksi)",
@@ -88,7 +87,7 @@ with kolom_kat:
 
     kode_promo = st.text_input(
         "Kode Promo (Opsional)",
-        placeholder="Contoh: AutoPassJosjis",
+        placeholder="Contoh: AUTOPASSJOSJIS",
     ).strip().upper()
 
     st.subheader("3. Metode Pembayaran & Persetujuan")
@@ -141,14 +140,14 @@ if submitted:
         subtotal = harga_satuan * int(jumlah_tiket)
         biaya_admin = BIAYA_ADMIN_PER_TIKET * int(jumlah_tiket)
 
-        # diskon promo
-        diskon = int(subtotal * 0.2) if kode_promo == "HEMAT20" else 0
+        # Promo diskon (jika ada)
+        diskon = int(subtotal * 0.2) if kode_promo == "AUTOPASSJOSJIS" else 0
         total_bayar = max(0, subtotal + biaya_admin - diskon)
 
         kode_booking = f"TIX-{uuid.uuid4().hex[:8].upper()}"
         waktu_transaksi = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 
-        # Kurangi kuota tiket
+        # Mengurangi kuota tiket
         st.session_state.tiket_info[kategori]["kuota"] -= int(jumlah_tiket)
 
         # Menyimpan ke riwayat pemesanan
@@ -159,6 +158,7 @@ if submitted:
                 "Nama Pemesan": nama_lengkap.strip(),
                 "Email": email.strip(),
                 "No. WA": no_hp.strip(),
+                "NIK/Paspor": nik_paspor.strip(),
                 "Hari Konser": hari_konser,
                 "Kategori Tiket": kategori,
                 "Jumlah": int(jumlah_tiket),
@@ -190,7 +190,7 @@ st.subheader("Daftar Riwayat Pemesanan")
 
 if len(st.session_state.pemesanan) == 0:
     st.info(
-        "Belum ada data pemesanan. Silahkan pilih menu **Pesan Tiket** di sidebar untuk membuat pesanan."
+        "Belum ada data pemesanan. Silakan pilih menu **Pesan Tiket** di sidebar untuk membuat pesanan."
     )
 else:
     df = pd.DataFrame(st.session_state.pemesanan)
