@@ -4,19 +4,20 @@ import pandas as pd
 import streamlit as st
 
 
-# Kategori tiket dan harga awal
+# Jenis tiket dan harga awal
 HARGA_TIKET_DEFAULT = {
-    "Festival / Standing": {"harga": 400_000, "kuota": 100},
-    "CAT 2 (Tribun Tengah)": {"harga": 700_000, "kuota": 70},
-    "CAT 1 (Tribun Depan)": {"harga": 1_300_000, "kuota": 50},
-    "VIP Seating": {"harga": 1_850_000, "kuota": 25},
+    "Festival / Standing": {"harga": 400000, "kuota": 100},
+    "CAT 2 (Tribun Tengah)": {"harga": 700000, "kuota": 70},
+    "CAT 1 (Tribun Depan)": {"harga": 1300000, "kuota": 50},
+    "VIP Seating": {"harga": 1850000, "kuota": 25},
 }
 
-BIAYA_ADMIN_PER_TIKET = 10_000
+BIAYA_ADMIN_PER_TIKET = 10000
 MAX_TIKET_PER_TRANSAKSI = 4
 
 
-def format_rp(angka: int) -> str:
+def format_rp(angka):
+    # input angka diubah menjadi format rupiah (string)
     return f"Rp {int(angka):,}".replace(",", ".")
 
 
@@ -33,7 +34,7 @@ st.title("🎵 Aplikasi Pemesanan & Riwayat Tiket Konser")
 
 st.subheader("Formulir Pemesanan Tiket Konser")
 st.caption(
-    "Silahkan lengkapi data diri dan pilih kategori tiket sebelum melakukan pemesanan."
+    "Silakan lengkapi data diri dan pilih kategori tiket sebelum melakukan pemesanan."
 )
 
 with st.expander("Lihat Ringkasan Harga & Ketersediaan Kuota", expanded=True):
@@ -65,17 +66,17 @@ with st.form("form_tiket_konser", clear_on_submit=False):
     )
 
     st.subheader("2. Detail Tiket & Jadwal")
-    col_jad1, col_jad2 = st.columns(2)
-    with col_jad1:
-        hari_konser = st.selectbox(
-            "Pilih Hari Konser",
-            options=["Day 1 - Jumat", "Day 2 - Sabtu", "Day 3 - Minggu"],
-        )
-    with col_jad2:
-        kategori = st.selectbox(
-            "Kategori Tiket",
-            options=list(st.session_state.tiket_info.keys()),
-        )
+    kolom_hari, kolom_kat = st.columns(2)
+with kolom_hari:
+    hari_konser = st.selectbox(
+        "Pilih Hari Konser",
+        options=["Day 1 - Jumat", "Day 2 - Sabtu", "Day 3 - Minggu"],
+    )
+with kolom_kat:
+    kategori = st.selectbox(
+        "Kategori Tiket",
+        options=list(st.session_state.tiket_info.keys()),
+    )
 
     jumlah_tiket = st.number_input(
         f"Jumlah Tiket (Maks. {MAX_TIKET_PER_TRANSAKSI} per transaksi)",
@@ -117,8 +118,8 @@ if submitted:
         errors.append("Nama lengkap wajib diisi.")
     if "@" not in email or "." not in email.split("@")[-1]:
         errors.append("Format alamat email tidak valid.")
-    digits_hp = "".join(ch for ch in no_hp if ch.isdigit())
-    if len(digits_hp) < 9:
+    angka_wa = "".join(ch for ch in no_hp if ch.isdigit())
+    if len(angka_wa) < 9:
         errors.append("Nomor WhatsApp minimal 9 digit angka.")
     if len(nik_paspor.strip()) < 6:
         errors.append("Nomor NIK / Paspor minimal 6 karakter.")
