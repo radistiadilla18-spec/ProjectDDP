@@ -10,7 +10,7 @@ st.subheader("Daftar Riwayat Pemesanan")
 
 if len(st.session_state.pemesanan) == 0:
     st.info(
-        "Belum ada data pemesanan. Silahkan pilih menu **Pesan Tiket** pada Menu Pesan Tiket untuk membuat pesanan."
+        "Belum ada data pemesanan. Silakan pilih menu **Pesan Tiket** pada Menu Pesan Tiket untuk membuat pesanan."
     )
 else:
     df = pd.DataFrame(st.session_state.pemesanan)
