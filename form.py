@@ -15,19 +15,79 @@ HARGA_TIKET_DEFAULT = {
 BIAYA_ADMIN_PER_TIKET = 10000
 MAX_TIKET_PER_TRANSAKSI = 4
 
+FILE_KUOTA = "kuota_tiket.csv"
+FILE_RIWAYAT = "riwayat_pemesanan.csv"
+
+KOLOM_RIWAYAT = [
+    "Kode Booking",
+    "Waktu",
+    "Nama Pemesan",
+    "Email",
+    "No. WA",
+    "NIK/Paspor",
+    "Hari Konser",
+    "Kategori Tiket",
+    "Jumlah",
+    "Subtotal",
+    "Biaya Admin",
+    "Diskon",
+    "Total",
+    "Metode Bayar",
+    "Status",
+]
 
 def format_rp(angka):
     # input angka diubah menjadi format rupiah (string)
     return f"Rp {int(angka):,}".replace(",", ".")
+def muat_kuota():
+    if os.path.exists(FILE_KUOTA):
+        df_kuota = pd.read_csv(FILE_KUOTA)
+        data = {}
+        for _, row in df_kuota.iterrows():
+            data[str(row["Kategori Tiket"])] = {
+                "harga": int(row["Harga"]),
+                "kuota": int(row["Kuota"]),
+            }
+        # Pastikan semua kategori default tetap ada jika file lama belum lengkap
+        for kat, info in HARGA_TIKET_DEFAULT.items():
+            if kat not in data:
+                data[kat] = info.copy()
+        return data
 
+    simpan_kuota(HARGA_TIKET_DEFAULT)
+    return {k: v.copy() for k, v in HARGA_TIKET_DEFAULT.items()}
+
+
+def simpan_kuota(tiket_info):
+    rows = [
+        {
+            "Kategori Tiket": kategori,
+            "Harga": int(info["harga"]),
+            "Kuota": int(info["kuota"]),
+        }
+        for kategori, info in tiket_info.items()
+    ]
+    pd.DataFrame(rows).to_csv(FILE_KUOTA, index=False)
+
+
+def muat_riwayat():
+    if os.path.exists(FILE_RIWAYAT):
+        df_riwayat = pd.read_csv(FILE_RIWAYAT, dtype={"No. WA": str, "NIK/Paspor": str})
+        for col in KOLOM_RIWAYAT:
+            if col not in df_riwayat.columns:
+                df_riwayat[col] = None
+        return df_riwayat[KOLOM_RIWAYAT].to_dict(orient="records")
+    return []
+
+def simpan_riwayat(daftar_pemesanan):
+    df_riwayat = pd.DataFrame(daftar_pemesanan, columns=KOLOM_RIWAYAT)
+    df_riwayat.to_csv(FILE_RIWAYAT, index=False)
 
 if "tiket_info" not in st.session_state:
-    st.session_state.tiket_info = {
-        k: v.copy() for k, v in HARGA_TIKET_DEFAULT.items()
-    }
+    st.session_state.tiket_info = muat_kuota()
 
 if "pemesanan" not in st.session_state:
-    st.session_state.pemesanan = []
+    st.session_state.pemesanan = muat_riwayat()
 
 st.title("Aplikasi Pemesanan & Riwayat Tiket Konser")
 
