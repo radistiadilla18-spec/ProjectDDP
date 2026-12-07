@@ -29,7 +29,7 @@ if "tiket_info" not in st.session_state:
 if "pemesanan" not in st.session_state:
     st.session_state.pemesanan = []
 
-st.title("🎵 Aplikasi Pemesanan & Riwayat Tiket Konser")
+st.title("Aplikasi Pemesanan & Riwayat Tiket Konser")
 
 st.subheader("Formulir Pemesanan Tiket Konser")
 st.caption(
@@ -171,7 +171,7 @@ if submitted:
             }
         )
 
-        st.success("🎉 Pemesanan berhasil dicatat! Berikut rincian pesanan Anda:")
+        st.success("Pemesanan berhasil dicatat! Berikut rincian pesanan Anda:")
         st.markdown(
             f"""
             - **Kode Booking:** `{kode_booking}`
