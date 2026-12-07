@@ -1,8 +1,8 @@
 from datetime import datetime
+import os
 import uuid
 import pandas as pd
 import streamlit as st
-
 
 # Jenis tiket dan harga awal
 HARGA_TIKET_DEFAULT = {
@@ -36,9 +36,12 @@ KOLOM_RIWAYAT = [
     "Status",
 ]
 
+
 def format_rp(angka):
     # input angka diubah menjadi format rupiah (string)
     return f"Rp {int(angka):,}".replace(",", ".")
+
+
 def muat_kuota():
     if os.path.exists(FILE_KUOTA):
         df_kuota = pd.read_csv(FILE_KUOTA)
@@ -79,9 +82,11 @@ def muat_riwayat():
         return df_riwayat[KOLOM_RIWAYAT].to_dict(orient="records")
     return []
 
+
 def simpan_riwayat(daftar_pemesanan):
     df_riwayat = pd.DataFrame(daftar_pemesanan, columns=KOLOM_RIWAYAT)
     df_riwayat.to_csv(FILE_RIWAYAT, index=False)
+
 
 if "tiket_info" not in st.session_state:
     st.session_state.tiket_info = muat_kuota()
@@ -207,18 +212,19 @@ if submitted:
         kode_booking = f"TIX-{uuid.uuid4().hex[:8].upper()}"
         waktu_transaksi = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 
-        # Mengurangi kuota tiket
+        # Mengurangi kuota tiket dan menyimpan ke CSV
         st.session_state.tiket_info[kategori]["kuota"] -= int(jumlah_tiket)
+        simpan_kuota(st.session_state.tiket_info)
 
-        # Menyimpan ke riwayat pemesanan
+        # Menyimpan ke riwayat pemesanan dan menyimpannya ke CSV
         st.session_state.pemesanan.append(
             {
                 "Kode Booking": kode_booking,
                 "Waktu": waktu_transaksi,
                 "Nama Pemesan": nama_lengkap.strip(),
                 "Email": email.strip(),
-                "No. WA": no_hp.strip(),
-                "NIK/Paspor": nik_paspor.strip(),
+                "No. WA": str(no_hp.strip()),
+                "NIK/Paspor": str(nik_paspor.strip()),
                 "Hari Konser": hari_konser,
                 "Kategori Tiket": kategori,
                 "Jumlah": int(jumlah_tiket),
@@ -230,6 +236,7 @@ if submitted:
                 "Status": "Berhasil",
             }
         )
+        simpan_riwayat(st.session_state.pemesanan)
 
         st.success("Pemesanan berhasil dicatat! Berikut rincian pesanan Anda:")
         st.markdown(
@@ -250,10 +257,10 @@ st.subheader("Daftar Riwayat Pemesanan")
 
 if len(st.session_state.pemesanan) == 0:
     st.info(
-        "Belum ada data pemesanan. Silakan pilih menu **Pesan Tiket** di sidebar untuk membuat pesanan."
+        "Belum ada data pemesanan. Silakan lengkapi formulir di atas untuk membuat pesanan."
     )
 else:
-    df = pd.DataFrame(st.session_state.pemesanan)
+    df = pd.DataFrame(st.session_state.pemesanan, columns=KOLOM_RIWAYAT)
 
     col_m1, col_m2 = st.columns(2)
     with col_m1:
@@ -267,8 +274,8 @@ else:
     cari = st.text_input("Masukkan nama pemesan, kode booking, atau kategori tiket")
     if cari:
         mask = (
-            df["Nama Pemesan"].str.contains(cari, case=False, na=False)
-            | df["Kode Booking"].str.contains(cari, case=False, na=False)
-            | df["Kategori Tiket"].str.contains(cari, case=False, na=False)
+            df["Nama Pemesan"].astype(str).str.contains(cari, case=False, na=False)
+            | df["Kode Booking"].astype(str).str.contains(cari, case=False, na=False)
+            | df["Kategori Tiket"].astype(str).str.contains(cari, case=False, na=False)
         )
         st.dataframe(df[mask], use_container_width=True)
