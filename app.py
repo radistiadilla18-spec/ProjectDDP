@@ -9,10 +9,10 @@ st.set_page_config(
 if "riwayat_pesanan" not in st.session_state:
     st.session_state.riwayat_pesanan = []
 
-halaman_dashboard = st.Page("dashboard.py", title="Dashboard", icon="🏠", default=True)
-halaman_form = st.Page("form.py", title="Pesan Tiket", icon="🎵")
-halaman_riwayat = st.Page("riwayatpesanan.py", title="Riwayat Pemesanan", icon="🧾")
-halaman_admin = st.Page("crew.py", title="Crew", icon="👥")
+halaman_dashboard = st.Page("dashboard.py", title="Dashboard", default=True)
+halaman_form = st.Page("form.py", title="Pesan Tiket")
+halaman_riwayat = st.Page("riwayatpesanan.py", title="Riwayat Pemesanan")
+halaman_admin = st.Page("crew.py", title="Crew")
 
 pg = st.navigation({
     "Pilih Menu": [
